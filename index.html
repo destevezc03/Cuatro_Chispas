@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cuatro Chispas</title>
+<meta name="claude:search" content="Minijuegos arcade de estilo píxel retro para el móvil, en español. El primero, Hornada, es un puzle de cerámica: caen piezas de barro y se cuecen al completar filas; en el nivel 2 el horno se ensancha. El segundo, Alto Ahí, es de acción: un tanque defiende una base militar de vehículos de colores, cada uno con su función. El tercero, Bombero, consiste en apagar brasas que botan. El cuarto, Apagón, en encender las farolas de un barrio laberíntico esquivando sombras. Se juegan con botones en pantalla, con música chiptune y récords con nombre.">
+<meta name="description" content="Cuatro juegos arcade originales con alma de los 80: Hornada, Alto Ahí, Bombero y Apagón. Sin publicidad, sin cuentas y sin conexión.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1b2a33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--noche:#1b2a33;--panel:#263b45;--crema:#f3e3c3;--barro:#c8643c;--barro2:#8a3b26;--fuego:#ffb238;--menta:#6fb7a0}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;background:var(--noche);color:var(--crema);font:700 14px/1.4 ui-monospace,Menlo,Consolas,"Roboto Mono",monospace;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:var(--noche);background:var(--crema);border:0;border-radius:0;box-shadow:0 4px 0 #a08f6c;cursor:pointer;touch-action:none}
+button:active,button.on{transform:translateY(4px);box-shadow:none}
+button:focus-visible{outline:3px solid var(--menta);outline-offset:2px}
+canvas{image-rendering:pixelated;display:block}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding:max(10px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom))}
+.scr.v{display:flex}
+#menu{justify-content:safe center;gap:12px;overflow:auto}
+#menu ul{list-style:none;padding:0;width:min(100%,340px);display:grid;gap:12px;margin-top:14px}
+#menu li button,#menu li div{width:100%;text-align:left;padding:14px;display:block}
+#menu li button{background:var(--barro);color:#fff5e0;box-shadow:0 4px 0 var(--barro2)}
+#menu li div{background:var(--panel);color:#9db0b3}
+#menu small{display:block;font-weight:400;font-size:12px}
+#menu #bRec{background:var(--crema);color:var(--noche);box-shadow:0 4px 0 #a08f6c}
+#rec{gap:14px;overflow:auto}
+#rec h2{color:var(--fuego);font-size:22px;margin-top:10px}
+#rec p{font-weight:400;font-size:13px;text-align:center}
+#lists{width:min(100%,400px);display:grid;gap:22px}#rec h3{font-size:17px;margin-bottom:4px}#rec section p{margin-top:6px;color:#a9bdbd}
+#bBack{padding:11px 16px}
+#rec table{font-size:12px;width:min(100%,400px);border-collapse:collapse;font-variant-numeric:tabular-nums}
+#rec th{font-size:11px;color:#a9bdbd}#rec th,#rec td{padding:7px 4px;text-align:right;border-bottom:2px solid var(--panel)}
+#rec tbody tr:first-child{color:var(--fuego)}
+.hud{width:min(100%,400px);display:flex;justify-content:space-between;align-items:center;gap:8px;height:48px}
+.hud span{display:block;font-size:11px;color:#a9bdbd}
+.hud b{font-size:17px;font-variant-numeric:tabular-nums}
+.hud button{width:42px;height:38px;touch-action:manipulation}
+.wrap{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;position:relative;margin:6px 0 10px}
+#pad{width:min(100%,400px);display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#pad button{height:clamp(46px,8.5vh,64px);font-size:22px;line-height:1}
+#pad button small{display:block;font-size:10px;margin-top:2px}
+#pad #bRot{background:var(--menta);box-shadow:0 4px 0 #3f7a68}
+#pad #bFire{grid-column:span 2;font-size:14px;background:var(--panel);color:#a9bdbd;box-shadow:0 4px 0 #14212a}
+#pad #bFire.rdy{background:var(--fuego);color:var(--noche);box-shadow:0 4px 0 #b06c10}
+#pad #bDrop{grid-column:span 2;font-size:14px}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#1b2a33d9}
+.ov.v{display:flex}
+.ov div{text-align:center;max-width:300px;display:grid;gap:12px;padding:8px}
+.ov h2{font-size:20px;color:var(--fuego)}
+.ov p{font-weight:400}
+.ov button{padding:12px 16px}
+.pad2{width:min(100%,400px);display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:10px}
+.pad2 button{height:clamp(64px,13vh,104px);font-size:26px}
+.pad2 .act{background:var(--barro);color:#fff5e0;box-shadow:0 4px 0 var(--barro2);font-size:18px}
+.pad2 .act:active,.pad2 .act.on{box-shadow:none}
+#aBan{position:absolute;top:46%;left:50%;transform:translateX(-50%);width:min(88%,290px);background:#1b2a33e6;padding:8px 10px;text-align:center;pointer-events:none}
+#aBan[hidden]{display:none}#aBan b{display:block;color:var(--fuego);font-size:18px}#aBan span{font-size:13px}
+#ask{z-index:5;background:var(--noche);gap:14px;padding-top:9vh}
+#ask h2{color:var(--fuego);font-size:20px;text-align:center}
+#ini{display:flex;gap:14px}#ini div{display:grid;gap:10px;justify-items:center}#ini button{width:64px;height:52px;font-size:20px}
+#ini b{font-size:46px;line-height:1.1;color:var(--crema)}#ask>button{padding:14px 40px;background:var(--fuego);box-shadow:0 4px 0 #b06c10;margin-top:8px}
+.logo{width:228px;height:108px;flex:none}#title .logo{width:min(100%,342px);height:auto}
+#title{justify-content:center;gap:34px}#attract{min-height:170px;width:min(100%,300px);display:grid;align-content:center;text-align:center}
+#attract h3{color:var(--menta);font-size:17px;margin-bottom:8px}#attract p{display:flex;justify-content:space-between;font-size:16px;padding:4px 0}
+#bStart{background:none;box-shadow:none;color:var(--fuego);font-size:22px;padding:22px 30px;animation:blink 1.1s steps(1) infinite}
+#bStart::before{content:"";position:absolute;inset:0}
+@keyframes blink{50%{color:transparent}}@media (prefers-reduced-motion:reduce){#bStart{animation:none}}
+#opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,340px);margin-top:8px}
+#opts button{padding:9px 4px;font-size:12px;background:var(--panel);color:var(--crema);box-shadow:0 4px 0 #14212a}
+#opts i{display:inline-block;font-style:normal;padding:5px 7px;color:#7f9396}
+#opts [aria-checked=true] i:first-of-type{background:var(--menta);color:var(--noche)}#opts [aria-checked=false] i:last-of-type{background:var(--barro);color:#fff5e0}
+.pad4{width:min(100%,330px);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad4 button{height:clamp(52px,9.5vh,76px);font-size:24px}.pad4 #dU{grid-column:2}.pad4 #dL{grid-column:1}
+body.crt::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0003 2px 4px)}
+#rec .nm{text-align:left;overflow-wrap:anywhere}
+@media (max-height:640px){#menu{gap:8px}#menu .logo{width:171px;height:81px}#menu ul{gap:9px;margin-top:4px}#menu li button{padding:9px 14px}}
+@media (max-height:560px){#pad{gap:7px}#pad button{height:40px}}
+</style>
+</head>
+<body>
+<main id="title" class="scr v">
+  <canvas class="logo" width="114" height="54" role="img" aria-label="Cuatro Chispas"></canvas>
+  <div id="attract"></div>
+  <button id="bStart">PULSA START</button>
+</main>
+
+<main id="menu" class="scr">
+  <canvas class="logo" width="114" height="54" role="img" aria-label="Cuatro Chispas"></canvas>
+  <div id="opts">
+    <button id="bCrt" role="switch">MONITOR <i>SÍ</i><i>NO</i></button>
+    <button id="mMus" role="switch">MÚSICA <i>SÍ</i><i>NO</i></button>
+  </div>
+  <ul>
+    <li><button id="go">HORNADA<small>Completa filas y cuécelas · Récord <span id="mbest">0</span></small></button></li>
+    <li><button id="goA">ALTO AHÍ<small>Defiende la base con tu tanque · Récord <span id="abest">0</span></small></button></li>
+    <li><button id="goB">BOMBERO<small>Apaga las brasas · Récord <span id="bbest">0</span></small></button></li>
+    <li><button id="goC">APAGÓN<small>Enciende las farolas · Récord <span id="cbest">0</span></small></button></li>
+    <li><button id="bRec">RÉCORDS<small>Tus mejores partidas</small></button></li>
+  </ul>
+</main>
+
+<main id="alto" class="scr">
+  <div id="hud2" class="hud">
+    <div><span>PUNTOS</span><b id="aSc">0</b></div>
+    <div><span>OLEADA</span><b id="aWv">1</b></div>
+    <div><span>PUNTERÍA</span><b id="aMu">x1</b></div>
+    <button id="aMus" aria-label="Música">♪</button>
+    <button id="aPau" aria-label="Pausa">II</button>
+  </div>
+  <div id="wrap2" class="wrap"><canvas id="cv2" width="160" height="264"></canvas><div id="aBan" hidden><b></b><span></span></div><div id="ov2" class="ov"><div></div></div></div>
+  <div class="pad2">
+    <button id="aL" aria-label="Izquierda">◀</button>
+    <button id="aR" aria-label="Derecha">▶</button>
+    <button id="aF" class="act">FUEGO</button>
+  </div>
+</main>
+
+<main id="bomb" class="scr">
+  <div class="hud">
+    <div><span>PUNTOS</span><b id="bSc">0</b></div>
+    <div><span>PANTALLA</span><b id="bLv">1</b></div>
+    <div><span>VIDAS</span><b id="bLi">♥♥♥</b></div>
+    <button id="fMus" aria-label="Música">♪</button>
+    <button id="fPau" aria-label="Pausa">II</button>
+  </div>
+  <div id="wrap3" class="wrap"><canvas id="cv3" width="160" height="224"></canvas><div id="ov3" class="ov"><div></div></div></div>
+  <div class="pad2">
+    <button id="fL" aria-label="Izquierda">◀</button>
+    <button id="fR" aria-label="Derecha">▶</button>
+    <button id="fA" class="act">AGUA</button>
+  </div>
+</main>
+
+<main id="apag" class="scr">
+  <div class="hud">
+    <div><span>PUNTOS</span><b id="cSc">0</b></div>
+    <div><span>FAROLAS</span><b id="cFa">0</b></div>
+    <div><span>VIDAS</span><b id="cLi">♥♥♥</b></div>
+    <button id="cMus" aria-label="Música">♪</button>
+    <button id="cPau" aria-label="Pausa">II</button>
+  </div>
+  <div id="wrap4" class="wrap"><canvas id="cv4" width="160" height="206"></canvas><div id="ov4" class="ov"><div></div></div></div>
+  <div class="pad4">
+    <button id="dU" aria-label="Arriba">▲</button>
+    <button id="dL" aria-label="Izquierda">◀</button>
+    <button id="dD" aria-label="Abajo">▼</button>
+    <button id="dR" aria-label="Derecha">▶</button>
+  </div>
+</main>
+
+<form id="ask" class="scr">
+  <h2 id="askT"></h2>
+  <p>Pon tus iniciales</p>
+  <div id="ini"></div>
+  <button>OK</button>
+</form>
+
+<main id="rec" class="scr">
+  <h2>RÉCORDS</h2>
+  <div id="lists"></div>
+  <button id="bBack">Volver</button>
+</main>
+
+<main id="game" class="scr">
+  <div id="hud" class="hud">
+    <div><span>PUNTOS</span><b id="sc">0</b></div>
+    <div><span>NIVEL</span><b id="lv">1</b></div>
+    <div><span>RACHA</span><b id="ra">x1</b></div>
+    <div><span>SIGUE</span><canvas id="nx" width="36" height="24" style="width:42px;height:28px"></canvas></div>
+    <button id="bMus" aria-label="Música">♪</button>
+    <button id="bPau" aria-label="Pausa">II</button>
+  </div>
+  <div id="wrap" class="wrap"><canvas id="cv" width="148" height="208"></canvas><div id="ov" class="ov"><div></div></div></div>
+  <div id="pad">
+    <button id="bL" aria-label="Izquierda">◀</button>
+    <button id="bD" aria-label="Bajar">▼</button>
+    <button id="bR" aria-label="Derecha">▶</button>
+    <button id="bRot" aria-label="Girar">↻</button>
+    <button id="bFire">AVIVAR 0%</button>
+    <button id="bDrop">SOLTAR</button>
+  </div>
+</main>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+
+/* ---------- Reglas ---------- */
+const W0=11,H=16,C=12,FULL=120,ROWS=6,CH=H*C+16;let W=W0; // ROWS: filas por nivel
+// piezas propias; e: frecuencia en niveles 1-2 (las de 5 suman 25 %); w: desde el 3 (45 %)
+const SHAPES=[
+ {n:2,c:[[0,0],[1,0]],g:1,w:2,e:3},
+ {n:3,c:[[0,1],[1,1],[2,1]],g:2,w:3,e:4},
+ {n:2,c:[[0,0],[0,1],[1,1]],g:3,w:4,e:5},
+ {n:3,c:[[0,0],[1,0],[0,1],[1,1],[0,2]],g:4,w:3,e:2},
+ {n:3,c:[[0,0],[2,0],[0,1],[1,1],[2,1]],g:5,w:2,e:1},
+ {n:2,c:[[0,0],[1,0],[0,1],[1,1]],g:6,w:2,e:3},
+ {n:3,c:[[0,0],[0,1],[1,1],[1,2],[2,2]],g:7,w:2,e:1},
+ {n:3,c:[[1,0],[0,1],[1,1],[2,1],[1,2]],g:8,w:2,e:1}];
+let G=null;
+function mk(level=1){
+  const k=level<3?"e":"w";
+  let r=Math.random()*SHAPES.reduce((a,s)=>a+s[k],0),s=SHAPES[0];
+  for(const q of SHAPES){if((r-=q[k])<0){s=q;break}}
+  const cells=s.c.map(([x,y])=>[x,y,s.g]);
+  return{n:s.n,cells,x:(W-s.n)>>1,y:0};
+}
+const hit=(g,p,dx=0,dy=0,cells=p.cells)=>cells.some(([x,y])=>{x+=p.x+dx;y+=p.y+dy;return x<0||x>=W||y>=H||(y>=0&&g.grid[y][x])});
+function newGame(){
+  W=W0;
+  G={grid:Array.from({length:H},()=>Array(W).fill(0)),cur:mk(),next:mk(),held:null,score:0,level:1,rows:0,ember:0,t:0,streak:0,maxStreak:0,ms:0,saved:false,bake:null,state:"play",parts:[]};
+}
+// nivel 2: algo más rápido (y dos columnas más); después, subidas ligeras
+const step=()=>G.level===1?760:Math.max(130,650*Math.pow(.91,G.level-2));
+function move(dx){if(G.state==="play"&&!hit(G,G.cur,dx,0)){G.cur.x+=dx;sfx("mv")}}
+function rotate(){
+  if(G.state!=="play")return;const p=G.cur,c=p.cells.map(([x,y,k])=>[p.n-1-y,x,k]);
+  for(const [dx,dy] of [[0,0],[-1,0],[1,0],[0,-1],[-2,0],[2,0]])if(!hit(G,p,dx,dy,c)){p.cells=c;p.x+=dx;p.y+=dy;sfx("rot");return}
+}
+function down(){if(G.state!=="play")return;G.t=0;if(hit(G,G.cur,0,1))lock();else G.cur.y++}
+function drop(){if(G.state!=="play")return;while(!hit(G,G.cur,0,1)){G.cur.y++;G.score++}lock()}
+function lock(){
+  for(const [x,y,k] of G.cur.cells){const yy=G.cur.y+y;if(yy>=0)G.grid[yy][G.cur.x+x]=k}
+  sfx("lock");stopRepeat("bD");G.cur=null;check();
+}
+function check(){
+  const rows=[];for(let y=0;y<H;y++)if(G.grid[y].every(Boolean))rows.push(y);
+  if(rows.length)startBake(rows,true);else{G.streak=0;spawn()}
+}
+function startBake(rows,gain){
+  const n=rows.length;
+  if(gain){ // racha: piezas seguidas que cuecen algo
+    G.streak++;G.maxStreak=Math.max(G.maxStreak,G.streak);G.score+=W*10*n*n*G.level*G.streak;G.ember=Math.min(FULL,G.ember+W*n);G.rows+=n;G.level=1+(G.rows/ROWS|0)}
+  G.bake={rows,mult:gain?G.streak:0,t:0};G.state="bake";sfx("bake",G.streak||1);
+}
+function endBake(){
+  for(const y of G.bake.rows){
+    for(let x=0;x<W;x++)if(G.grid[y][x])for(let i=0;i<3;i++)G.parts.push({x:x*C+6,y:y*C+6,vx:(Math.random()-.5)*60,vy:-30-Math.random()*50,l:.5});
+    G.grid.splice(y,1);G.grid.unshift(Array(W).fill(0))}
+  G.bake=null;
+  if(G.level>1&&W===W0)widen();
+  spawn();
+}
+function widen(){ // una columna nueva a cada lado
+  W=W0+2;for(const row of G.grid){row.unshift(0);row.push(0)}
+  for(const p of G.parts)p.x+=C;
+  fit();sfx("wide");
+}
+function spawn(){
+  if(G.held){G.cur=G.held;G.held=null}else{G.cur=G.next;G.next=mk(G.level)}
+  G.cur.x=(W-G.cur.n)>>1;G.cur.y=0;G.t=0;G.state="play";
+  if(hit(G,G.cur))over();
+}
+function fire(){ // cuece las dos filas del fondo; la pieza en curso vuelve arriba
+  if(G.state!=="play"||G.ember<FULL)return;
+  if(!G.grid[H-1].some(Boolean)&&!G.grid[H-2].some(Boolean))return;
+  G.ember=0;G.held=G.cur;G.cur=null;startBake([H-2,H-1],false);
+}
+function over(){
+  G.state="over";  music(false);sfx("over");
+  stopAll();finish("hornada",G,hres(),rec=>overlay(rec?"¡Nuevo récord!":"El horno está lleno",`${G.score} puntos · nivel ${G.level} · mejor racha x${Math.max(1,G.maxStreak)}`,[["Otra hornada",start],["Menú",menu]]));
+}
+
+/* ---------- Dibujo ---------- */
+const cv=$("cv"),cx=cv.getContext("2d"),OX=8,OY=8;
+const GL={1:["#e9c46a","#fbe3a2","#b08a34"],2:["#c8643c","#ea9068","#8a3b26"],3:["#6fb7a0","#a4dcc8","#3f7a68"],4:["#d98a9c","#f4bcc8","#9c5266"],5:["#7d8fc9","#b0bdea","#4d5c94"],6:["#e0d3b8","#fff8e6","#9a8a68"],7:["#9b7bc4","#c9b2e6","#664a8c"],8:["#d9534a","#f39a90","#96302b"]};
+function tile(c,x,y,k,hot){
+  const [m,l,d]=hot?["#ffb238","#fff2c0","#e8622c"]:GL[k];
+  c.fillStyle=d;c.fillRect(x+1,y,10,12);c.fillRect(x,y+1,12,10);
+  c.fillStyle=m;c.fillRect(x+1,y+1,10,9);
+  c.fillStyle=l;c.fillRect(x+2,y+1,8,1);
+  c.fillStyle=d; // cada esmalte lleva su dibujo
+  if(k===1){c.fillRect(x+3,y+5,2,2);c.fillRect(x+7,y+5,2,2)}
+  if(k===2)c.fillRect(x+2,y+5,8,1),c.fillRect(x+2,y+7,8,1);
+  if(k===3){for(let i=0;i<4;i++)c.fillRect(x+2+i*2,y+(i%2?4:6),2,2)}
+  if(k===4){c.fillRect(x+5,y+3,2,6);c.fillRect(x+3,y+5,6,2)}
+  if(k===6){c.fillRect(x+5,y+3,2,1);c.fillRect(x+4,y+4,4,1);c.fillRect(x+3,y+5,6,2);c.fillRect(x+4,y+7,4,1);c.fillRect(x+5,y+8,2,1)}
+  if(k===7)for(let i=0;i<3;i++)c.fillRect(x+2+i*3,y+3+i*2,2,2);
+  if(k===8){c.fillRect(x+3,y+3,2,2);c.fillRect(x+7,y+3,2,2);c.fillRect(x+5,y+5,2,2);c.fillRect(x+3,y+7,2,2);c.fillRect(x+7,y+7,2,2)}
+  if(k===5){c.fillRect(x+3,y+3,6,1);c.fillRect(x+3,y+8,6,1);c.fillRect(x+3,y+4,1,4);c.fillRect(x+8,y+4,1,4)}
+}
+function draw(now){
+  cx.fillStyle="#6b3324";cx.fillRect(0,0,cv.width,CH); // horno de ladrillo
+  cx.fillStyle="#8a4630";
+  for(let r=0;r<26;r++)for(let i=-1;i<11;i++)cx.fillRect(i*16+(r%2?8:0),r*8,15,7);
+  cx.fillStyle="#141d22";cx.fillRect(OX,OY,W*C,H*C);
+  cx.fillStyle="#1d2a30";for(let y=0;y<H;y++)for(let x=0;x<W;x++)cx.fillRect(OX+x*C+5,OY+y*C+5,2,2);
+  const h=Math.round(G.ember/FULL*8); // brasas del fondo
+  for(let i=0;i<W*3;i++){const f=h*(.6+.4*Math.sin(now/120+i*1.7));cx.fillStyle=i%2?"#e8622c":"#ffb238";cx.fillRect(OX+i*4,CH-Math.max(1,f|0),4,8)}
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=G.grid[y][x];if(k){tile(cx,OX+x*C,OY+y*C,k,G.bake?.rows.includes(y)&&(now/70|0)%2===0)}}
+  if(G.cur&&G.state!=="over"){
+    let d=0;while(!hit(G,G.cur,0,d+1))d++;
+    cx.fillStyle="#f3e3c3";
+    for(const [x,y] of G.cur.cells){const X=OX+(G.cur.x+x)*C,Y=OY+(G.cur.y+y+d)*C;for(const [i,j] of [[1,1],[9,1],[1,9],[9,9]])cx.fillRect(X+i,Y+j,2,2)}
+    for(const [x,y,k] of G.cur.cells)if(G.cur.y+y>=0)tile(cx,OX+(G.cur.x+x)*C,OY+(G.cur.y+y)*C,k);
+  }
+  for(const p of G.parts){cx.fillStyle=p.l>.25?"#fff2c0":"#e8622c";cx.fillRect(OX+p.x|0,OY+p.y|0,2,2)}
+  if(G.bake?.mult>1){cx.fillStyle="#fff2c0";text(cx,"X"+G.bake.mult,OX+W*C/2-13,70,3)}
+}
+const nx=$("nx").getContext("2d");let lastNext=null;
+function hud(){
+  $("sc").textContent=G.score;$("lv").textContent=G.level;$("ra").textContent="x"+Math.max(1,G.streak);
+  const r=G.ember>=FULL;$("bFire").textContent=r?"¡AVIVAR!":`AVIVAR ${Math.floor(G.ember/FULL*100)}%`;$("bFire").classList.toggle("rdy",r);
+  if(lastNext!==G.next){lastNext=G.next;nx.clearRect(0,0,36,24);nx.save();nx.scale(2/3,2/3);
+    const c=G.next.cells,mx=Math.min(...c.map(a=>a[0])),my=Math.min(...c.map(a=>a[1]));
+    for(const [x,y,k] of c)tile(nx,9+(x-mx)*C,(y-my)*C,k);nx.restore()}
+}
+// letras de mapa de bits propias, 4x5
+const F={A:"69f99",C:"78887",H:"99f99",I:"e444e",O:"69996",P:"e9e88",R:"e9ea9",S:"78616",T:"f4444",U:"99996",X:"99699",2:"e168f",3:"e161e",4:"99f11",5:"f8e1e",6:"68e96",7:"f1244",8:"69696",9:"69716",B:"e9e9e",D:"e999e",E:"f8e8f",F:"f8e88",G:"78b97",J:"11196",K:"9aca9",L:"8888f",M:"9f999",N:"9db99",Q:"699b7",V:"99966",W:"999f9",Y:"99711",Z:"f124f"};
+function text(c,s,x,y,z){for(const ch of s){const g=F[ch];if(g)[...g].forEach((r,j)=>{const b=parseInt(r,16);for(let i=0;i<4;i++)if(b&(8>>i))c.fillRect(x+i*z,y+j*z,z,z)});x+=5*z}}
+// cartel de feria: letras propias de 7 filas y bombillas que se alternan
+const U="##..##",BIG={C:".#####,##....,##....,##....,##....,##....,.#####",U:[U,U,U,U,U,U,".####."]+"",A:[".####.",U,U,"######",U,U,U]+"",T:"######,..##..,..##..,..##..,..##..,..##..,..##..",
+  R:["#####.",U,U,"#####.","##.##.",U,U]+"",O:[".####.",U,U,U,U,U,".####."]+"",H:[U,U,U,"######",U,U,U]+"",I:"##,##,##,##,##,##,##",S:".#####,##....,##....,.####.,....##,....##,#####.",P:["#####.",U,U,"#####.","##....","##....","##...."]+""};
+function sign(c,on){
+  const W=114,H=54,b=(f,x,y,w,h)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
+  b("#8a2f2a",0,0,W,H);b("#16333b",4,4,W-8,H-8);
+  const bulb=(x,y,k)=>b((k+on)%2?"#ffd94a":"#fff6d8",x,y,2,2);
+  for(let i=0;i<=22;i++){bulb(1+i*5,1,i);bulb(1+i*5,H-3,i)}for(let j=1;j<10;j++){bulb(1,1+j*5,j);bulb(W-3,1+j*5,j)}
+  for(const [w,x0,y0] of [["CUATRO",16,9],["CHISPAS",13,29]])for(const [col,off] of [["#2f8f83",2],["#2f8f83",1],["#f3e3c3",0]]){let x=x0;c.fillStyle=col;
+    for(const ch of w){const g=BIG[ch].split(",");g.forEach((q,j)=>[...q].forEach((p,i)=>{if(p==="#")c.fillRect(x+i*2+off,y0+j*2+off,2,2)}));x+=(g[0].length+1)*2}}
+}
+let bulbs=0;const signs=()=>document.querySelectorAll(".scr.v .logo").forEach(l=>sign(l.getContext("2d"),bulbs));
+document.querySelectorAll(".logo").forEach(l=>sign(l.getContext("2d"),0));
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>{bulbs^=1;signs()},450);
+function fit(){const cw=W*C+16;if(cv.width!==cw)cv.width=cw;const w=$("wrap"),k=Math.min(w.clientWidth/cw,w.clientHeight/CH),d=devicePixelRatio||1,s=Math.max(1,Math.floor(k*d))/d;cv.style.width=cw*s+"px";cv.style.height=CH*s+"px"}
+addEventListener("resize",fit);
+
+/* ---------- Sonido: música original ---------- */
+let ac,master,timer,beat=0,nextT=0,musOn=store.get("hornada.music","1")==="1";
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function audio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.5;master.connect(ac.destination)}catch{}}ac?.resume?.()}
+function note(f,t,d,type,v,to){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d)}
+function sfx(n,c=1){if(!ac)return;const t=ac.currentTime;
+  if(n==="mv")note(320,t,.03,"square",.05);if(n==="rot")note(420,t,.06,"square",.06,620);if(n==="lock")note(150,t,.1,"triangle",.3,70);
+  if(n==="bake")[0,5,9,14].forEach((s,i)=>note(hz(62+s+c*2),t+i*.055,.14,"square",.09));
+  if(n==="wide")[50,57,62,69].forEach((m,i)=>note(hz(m),t+i*.09,.25,"triangle",.25));
+  if(n==="over")[62,58,55,50].forEach((m,i)=>note(hz(m),t+i*.18,.3,"triangle",.25))}
+// compás de 6/8 en re dórico; 0 = silencio
+const LEAD=[62,0,65,69,0,67, 65,0,64,60,0,0, 62,0,65,71,0,69, 67,0,0,64,0,0,
+            65,0,69,74,0,72, 71,0,67,69,0,0, 65,64,62,60,0,64, 62,0,0,0,0,0,
+            77,0,74,71,0,74, 72,0,69,65,0,0, 76,0,72,69,0,72, 71,0,67,64,0,0,
+            62,64,65,69,0,71, 72,0,71,67,0,0, 65,0,60,64,0,60, 62,0,0,0,0,0];
+const BASS=[38,36,43,40, 41,43,36,38, 43,41,45,40, 38,36,41,38];
+const HSONG={play(beat,nextT){const i=beat%96,b=BASS[i/6|0],d=.155;
+    if(LEAD[i])note(hz(LEAD[i]),nextT,d*1.6,"square",.05);
+    if(i%6===0)note(hz(b),nextT,d*2.6,"triangle",.24);if(i%6===3)note(hz(b+12),nextT,d*1.6,"triangle",.16);if(i%6===5)note(hz(b+7),nextT,d,"triangle",.1);return d}};
+// tema del menú, original: la menor, 4/4, con arpegio rápido de chip; 0 = silencio
+const ML=[69,0,0,72,0,76,0,74, 72,0,69,0,65,0,0,0, 67,0,0,72,0,76,0,79, 77,0,74,0,71,0,0,0,
+          69,0,72,0,76,0,81,0, 79,77,0,76,0,72,0,0, 74,0,0,77,0,74,71,0, 72,0,71,0,68,0,64,0];
+const MC=[[57,60,64],[53,57,60],[48,52,55],[55,59,62],[57,60,64],[53,57,60],[50,53,57],[52,56,59]];
+const MSONG={play(b,t){const i=b%64,ch=MC[i/8|0],d=.15;
+  if(ML[i])note(hz(ML[i]),t,d*1.5,"square",.05);for(let k=0;k<3;k++)note(hz(ch[k]+12),t+k*d/3,d/3,"square",.014);
+  if(i%2===0)note(hz(ch[0]-(i%8===6?5:12)),t,d*1.1,"triangle",.2);if(i%4===2)note(2400,t,.025,"sawtooth",.02,900);return d}};
+let song=HSONG;const setSong=x=>{song=x;beat=0};
+function tick(){while(nextT<ac.currentTime+.15){nextT+=song.play(beat,nextT);beat++}}
+function music(on){clearInterval(timer);timer=0;if(on&&musOn&&ac){nextT=ac.currentTime+.06;timer=setInterval(tick,40)}}
+
+/* ---------- Récords (solo en este dispositivo) ---------- */
+const GAMES=[ // cada juego nuevo se añade aquí
+  {id:"hornada",n:"Hornada",l:"Nivel",s:"Racha",f:v=>"x"+Math.max(1,v),best:"mejor racha"},
+  {id:"alto",n:"Alto Ahí",l:"Oleada",s:"Bajas",f:v=>v,best:"más bajas"},
+  {id:"bombero",n:"Bombero",l:"Pant.",s:"Brasas",f:v=>v,best:"más brasas"},
+  {id:"apagon",n:"Apagón",l:"Barrio",s:"Farolas",f:v=>v,best:"más farolas"}];
+function load(g){try{const d=JSON.parse(store.get("chispas.rec."+g,""));if(Array.isArray(d.top))return d}catch{}return{top:[],n:0,ms:0,streak:0}}
+// Guarda la partida una vez. Si entra en el top 3, pide el nombre; luego llama a then(¿es la mejor?)
+function finish(id,run,x,then){
+  if(run.saved){then(false);return}run.saved=true;
+  const d=load(id),rec=x.p>(d.top[0]?.p||0),t=new Date();
+  d.n++;d.ms+=Math.round(x.ms);d.streak=Math.max(d.streak,x.s);
+  const e={p:x.p,l:x.l,s:x.s,n:store.get("chispas.ini","AAA"),d:[t.getDate(),t.getMonth()+1,t.getFullYear()%100].map(v=>String(v).padStart(2,"0")).join("/")};
+  if(x.p)d.top.push(e);d.top.sort((a,b)=>b.p-a.p);d.top.length=Math.min(10,d.top.length);
+  const put=()=>store.set("chispas.rec."+id,JSON.stringify(d)),pos=d.top.indexOf(e)+1;
+  put(); // ya queda guardada aunque se cierre la app sin poner el nombre
+  if(!pos||pos>3){then(rec);return}
+  $("askT").textContent=rec?`¡Nuevo récord! ${x.p} puntos`:`Puesto ${pos} · ${x.p} puntos`;$("ask").classList.add("v");askIni(v=>{e.n=v;store.set("chispas.ini",v);put();$("ask").classList.remove("v");then(rec)});
+}
+const ABC="ABCDEFGHIJKLMNÑOPQRSTUVWXYZ0123456789";
+function askIni(done){ // tres letras con flechas, como en una recreativa
+  const v=[...store.get("chispas.ini","AAA")].map(c=>Math.max(0,ABC.indexOf(c)));
+  $("ini").replaceChildren(...v.map((_,k)=>{const d=document.createElement("div"),b=document.createElement("b");b.textContent=ABC[v[k]];
+    const mk=(t,s,l)=>{const x=document.createElement("button");x.type="button";x.textContent=t;x.setAttribute("aria-label",l+" letra "+(k+1));let h;
+      const go=()=>{v[k]=(v[k]+s+ABC.length)%ABC.length;b.textContent=ABC[v[k]]},stop=()=>{clearTimeout(h);clearInterval(h)};
+      x.onpointerdown=()=>{h=setTimeout(()=>{h=setInterval(go,90)},350)};x.onpointerup=x.onpointerleave=x.onpointercancel=stop;x.onclick=go;return x};
+    d.append(mk("▲",1,"Siguiente"),b,mk("▼",-1,"Anterior"));return d}));
+  $("ask").onsubmit=e=>{e.preventDefault();done(v.map(i=>ABC[i]).join(""))};
+}
+let atT,atI=0;
+function showTitle(){$("menu").classList.remove("v");$("title").classList.add("v");attract();clearInterval(atT);atT=setInterval(attract,3500)}
+function attract(){ // alterna los récords de cada juego
+  const q=GAMES[atI++%GAMES.length],d=load(q.id),h=document.createElement("h3");h.textContent=q.n.toUpperCase();
+  $("attract").replaceChildren(h,...[0,1,2].map(k=>{const p=document.createElement("p"),e=d.top[k];for(const t of [k+1+"  "+(e?e.n||"---":"---"),e?e.p:0]){const x=document.createElement("span");x.textContent=t;p.append(x)}return p}))}
+$("bStart").onclick=()=>{clearInterval(atT);$("title").classList.remove("v");audio();if(ac)[60,67,72].forEach((m,i)=>note(hz(m),ac.currentTime+.05+i*.07,.12,"square",.07));menu()};
+const crt=()=>{const y=store.get("chispas.crt","1")==="1";document.body.classList.toggle("crt",y);$("bCrt").setAttribute("aria-checked",y)};crt();
+$("bCrt").onclick=()=>{store.set("chispas.crt",store.get("chispas.crt","1")==="1"?"0":"1");crt()};
+function showRec(){ // una tabla por juego con las 3 mejores partidas
+  $("menu").classList.remove("v");$("rec").classList.add("v");
+  const el=(t,x,c)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
+  const row=(t,v)=>{const tr=el("tr");v.forEach((x,k)=>tr.append(el(t,x,k===1?"nm":"")));return tr};
+  $("lists").replaceChildren(...GAMES.map(q=>{
+    const d=load(q.id),m=Math.floor(d.ms/6e4),sec=el("section"),tb=el("table"),h=el("thead"),b=el("tbody");
+    h.append(row("th",["#","Nombre","Puntos",q.l,q.s,"Fecha"]));
+    for(let k=0;k<3;k++){const e=d.top[k];b.append(row("td",e?[k+1,e.n||"—",e.p,e.l,q.f(e.s),e.d]:[k+1,"—","—","—","—","—"]))}
+    tb.append(h,b);
+    sec.append(el("h3",q.n),tb,el("p",`${d.n} ${d.n===1?"partida":"partidas"} · ${m>59?(m/60|0)+" h "+m%60:m} min · ${q.best} ${q.f(d.streak)}`));
+    return sec}));
+}
+
+/* ---------- Pantallas y botones ---------- */
+function overlay(h,p,btns,id="ov"){const b=$(id).firstElementChild;b.innerHTML="";const a=document.createElement("h2");a.textContent=h;const q=document.createElement("p");q.textContent=p;b.append(a,q);
+  for(const [t,f] of btns){const e=document.createElement("button");e.textContent=t;e.onclick=f;b.append(e)}$(id).classList.add("v")}
+const closeOv=(id="ov")=>$(id).classList.remove("v");
+let paused=true;
+function start(){audio();newGame();lastNext=null;$("menu").classList.remove("v");$("game").classList.add("v");fit();paused=false;setSong(HSONG);closeOv();draw(0);hud();music(true);
+  if(store.get("hornada.seen3","")!=="1"){store.set("hornada.seen3","1");pause(true)}}
+function pause(first){if(!G||G.state==="over"||paused)return;paused=true;music(false);stopAll();
+  overlay(first?"Cómo se juega":"Pausa","Completa filas para que el horno no se llene; con AVIVAR al 100 %, limpias el fondo.",[[first?"Empezar":"Seguir",resume],["Menú",menu]])}
+function resume(){audio();paused=false;closeOv();music(true)}
+const hres=()=>({p:G.score,l:G.level,s:G.maxStreak,ms:G.ms});
+function menu(){paused=true;music(false);stopAll();
+  if(G&&G.score&&!G.saved){finish("hornada",G,hres(),menu);return}
+  closeOv();$("game").classList.remove("v");$("menu").classList.add("v");$("rec").classList.remove("v");$("mbest").textContent=load("hornada").top[0]?.p||0;$("abest").textContent=load("alto").top[0]?.p||0;$("bbest").textContent=load("bombero").top[0]?.p||0;$("cbest").textContent=load("apagon").top[0]?.p||0;setSong(MSONG);music(true)}
+const rep={};
+function stopRepeat(id){clearTimeout(rep[id]);clearInterval(rep[id]);delete rep[id];$(id).classList.remove("on")}
+const stopAll=()=>["bL","bR","bD"].forEach(stopRepeat);
+function bind(id,f,every){const b=$(id);
+  b.addEventListener("pointerdown",e=>{e.preventDefault();if(paused)return;f();if(every&&G.state==="play"){stopRepeat(id);b.classList.add("on");rep[id]=setTimeout(()=>{rep[id]=setInterval(()=>paused||f(),every)},190)}});
+  if(every)for(const ev of ["pointerup","pointercancel","pointerleave"])b.addEventListener(ev,()=>stopRepeat(id))}
+bind("bL",()=>move(-1),65);bind("bR",()=>move(1),65);bind("bD",down,50);bind("bRot",rotate);bind("bDrop",drop);bind("bFire",fire);
+$("mMus").onclick=()=>toggleMusic(true);document.addEventListener("visibilitychange",()=>{if($("menu").classList.contains("v")||$("rec").classList.contains("v"))music(!document.hidden)});
+$("go").onclick=start;$("bRec").onclick=()=>showRec();$("bBack").onclick=()=>{$("rec").classList.remove("v");$("menu").classList.add("v")};$("bPau").onclick=()=>pause();
+const mus=()=>{$("mMus").setAttribute("aria-checked",musOn);for(const b of["bMus","aMus","fMus","cMus"]){$(b).style.opacity=musOn?1:.45;$(b).setAttribute("aria-pressed",musOn)}};mus();
+const toggleMusic=playing=>{musOn=!musOn;store.set("hornada.music",musOn?"1":"0");mus();music(playing)};
+$("bMus").onclick=()=>toggleMusic(!paused&&G.state!=="over");
+addEventListener("keydown",e=>{const k={ArrowLeft:()=>move(-1),ArrowRight:()=>move(1),ArrowDown:down,ArrowUp:rotate," ":drop,f:fire,p:()=>pause()}[e.key];if(k&&!paused&&G.state!=="over"&&e.target.tagName!=="INPUT"){e.preventDefault();k()}});
+addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+let last=0;
+function frame(now){const dt=Math.min(50,now-last);last=now;
+  if(G&&!paused){
+    if(G.state!=="over")G.ms+=dt;
+    if(G.state==="play"){G.t+=dt;if(G.t>=step())down()}
+    else if(G.state==="bake"){G.bake.t+=dt;if(G.bake.t>380)endBake()}
+    G.parts=G.parts.filter(p=>{const s=dt/1000;p.x+=p.vx*s;p.y+=p.vy*s;p.vy+=160*s;return(p.l-=s)>0});
+    draw(now);hud()}
+  requestAnimationFrame(frame)}
+requestAnimationFrame(frame);showTitle();
+if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+<script src="alto.js"></script>
+<script src="bombero.js"></script>
+<script src="apagon.js"></script>
+</body>
+</html>
