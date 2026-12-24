@@ -1,5 +1,5 @@
 // Red primero (para recibir mejoras) y copia guardada si no hay conexión.
-const CACHE = "cuatro-chispas-v11";
+const CACHE = "cuatro-chispas-v13";
 const FILES = ["./", "index.html", "alto.js", "bombero.js", "apagon.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));

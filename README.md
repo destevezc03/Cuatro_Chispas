@@ -17,7 +17,7 @@
 
 **Tips**
 - **Hornada:** clearing rows with consecutive pieces builds a streak that multiplies your points.
-- **Alto Ahí:** hold FUEGO and release for a wide shot that goes through vehicles.
+- **Alto Ahí:** hold FUEGO and release for a wide shot that goes through up to four vehicles.
 - **Bombero:** let go of the button to refill the water tank.
 - **Apagón:** save the blue lamps for when the shadows line up.
 
